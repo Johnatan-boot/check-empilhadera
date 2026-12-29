@@ -533,7 +533,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 <script>
 /* Endereço da API (https). Vazio = app funciona só no aparelho, como antes. */
-window.API_URL='';
+window.API_URL='https://checklist-api-fahn.onrender.com';
 if(window.API_URL)window.API=(()=>{
   const ler=()=>{try{return JSON.parse(localStorage.getItem('kce_sessao'))}catch{return null}};
   let s=ler(),entrando;
@@ -559,7 +559,7 @@ if(window.API_URL)window.API=(()=>{
     collection:c=>{let n=1000;const q={orderBy:()=>q,limit:x=>(n=x,q),onSnapshot:(ok,erro)=>{let ant;
       const busca=async()=>{try{const t=await(await req('/col/'+c+'?limit='+n)).text();
           if(t!==ant){ant=t;ok({docs:JSON.parse(t).map(x=>({id:x.id,data:()=>x.dados})),metadata:{fromCache:false}})}}
-        catch(e){ant=null;erro(e)}setTimeout(busca,15000)};busca()}};return q}};
+        catch(e){ant=null;erro(e)}setTimeout(busca,5000)};busca()}};return q}};
   const assets={upload:async b=>(await req('/anexos',{method:'POST',headers:{'content-type':b.type},body:b})).json(),
     delete:id=>req('/anexos/'+id,{method:'DELETE'})};
   const user={canEdit:async()=>s.papel==='gestor',can:async()=>true};
