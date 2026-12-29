@@ -1,4 +1,3 @@
-<img width="996" height="467" alt="Captura de tela 2026-12-03 092332" src="https://github.com/user-attachments/assets/db766154-8ff6-41d2-9ba4-3abc9d6f2aa3" />
 <img width="1366" height="768" alt="Captura de tela 2026-12-29 165849" src="https://github.com/user-attachments/assets/55ad8d36-5730-4401-8080-721fee93554a" />
 <img width="1366" height="768" alt="Captura de tela 2026-12-29 165838" src="https://github.com/user-attachments/assets/ff2114f5-41e7-4a6a-8f4c-ea4fac426eb6" />
 <img width="1366" height="768" alt="Captura de tela 2026-12-29 165831" src="https://github.com/user-attachments/assets/b4e1ac18-7834-4b34-b431-05a7032b68db" />
