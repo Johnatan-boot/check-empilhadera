@@ -1,0 +1,2 @@
+{"name":"checklist-api","type":"module","engines":{"node":"22.x"},"scripts":{"start":"node --env-file-if-exists=.env server.js","usuario":"node --env-file-if-exists=.env usuario.js"},
+"dependencies":{"fastify":"^5","@fastify/jwt":"^9","@fastify/cors":"^10","@fastify/rate-limit":"^10","mysql2":"^3","bcryptjs":"^2"}}
