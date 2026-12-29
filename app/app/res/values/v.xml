@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app">Empilhadeiras</string><color name="azul">#101b80</color>
+<style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:colorPrimary">#1d2fbd</item><item name="android:colorPrimaryDark">#101b80</item><item name="android:colorAccent">#1d2fbd</item><item name="android:statusBarColor">#101b80</item><item name="android:navigationBarColor">#101b80</item><item name="android:windowBackground">@color/azul</item></style></resources>

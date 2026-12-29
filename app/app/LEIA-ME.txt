@@ -1,0 +1,8 @@
+Projeto do aplicativo Checklist de empilhadeiras
+
+Guarde este arquivo. A chave.jks e necessaria para gerar atualizacoes que instalam por cima, sem apagar as fichas.
+Nao distribua aos operadores.
+
+Senha da chave: empilhadeiras   Alias: app
+Para gerar: bash compila.sh (aapt, dalvik-exchange, zipalign, apksigner, plataforma Android 23)
+A cada versao, aumente android:versionCode no AndroidManifest.xml.
