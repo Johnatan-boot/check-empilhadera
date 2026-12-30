@@ -65,6 +65,16 @@ app.delete('/col/:col/:id', valida, async (q, r) => {
   return { ok: true };
 });
 
+app.post('/usuarios', { onRequest: auth, schema: { body: { type: 'object', required: ['login','senha','papel'], properties: {
+  login: { type: 'string', pattern: '^[a-z0-9._-]{3,60}$' }, senha: { type: 'string', minLength: 8, maxLength: 72 },
+  papel: { enum: ['gestor','operador'] } } } } }, async (q, r) => {
+  if (q.user.papel !== 'gestor') return nega(r);
+  const { login, senha, papel } = q.body;
+  try { await db.execute('INSERT INTO usuarios VALUES(?,?,?)', [login, await bcrypt.hash(senha, 12), papel]); }
+  catch (e) { if (e.code === 'ER_DUP_ENTRY') return r.code(409).send({ erro: 'já existe' }); throw e; }
+  return r.code(201).send({ ok: true });
+});
+
 const TIPOS = ['image/jpeg','application/pdf'];
 app.addContentTypeParser(TIPOS, { parseAs: 'buffer' }, (q, b, fim) => fim(null, b));
 app.post('/anexos', { onRequest: auth }, async (q, r) => {
