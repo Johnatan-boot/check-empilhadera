@@ -539,12 +539,23 @@ if(window.API_URL)window.API=(()=>{
   let s=ler(),entrando;
   const entrar=()=>entrando??=new Promise(ok=>{
     const d=document.createElement('dialog');
-    d.innerHTML='<form><h2>Entrar</h2><p><input name="login" placeholder="Usuário" required></p><p><input name="senha" type="password" placeholder="Senha" required></p><p role="alert"></p><button class="b">Entrar</button></form>';
+    d.innerHTML='<form><h2>Entrar</h2><p><input name="login" placeholder="Usuário" autocomplete="username" autocapitalize="none" required></p><p><input name="senha" type="password" placeholder="Senha" autocomplete="current-password" required></p><p><label><input name="salvar" type="checkbox"> Salvar senha neste navegador</label></p><p role="alert"></p><button class="b">Entrar</button></form>';
     d.oncancel=e=>e.preventDefault();document.body.append(d);d.showModal();
     d.firstChild.onsubmit=async e=>{e.preventDefault();const f=e.target;
-      try{const r=await fetch(API_URL+'/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({login:f.login.value,senha:f.senha.value})});
-        if(!r.ok)throw 0;s=await r.json();localStorage.setItem('kce_sessao',JSON.stringify(s));d.remove();entrando=null;ok()}
+      try{const r=await fetch(API_URL+'/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({login:f.login.value.trim().toLowerCase(),senha:f.senha.value})});
+        if(!r.ok)throw 0;s=await r.json();localStorage.setItem('kce_sessao',JSON.stringify(s));if(f.salvar.checked)guardar(f.login.value.trim().toLowerCase(),f.senha.value);d.remove();entrando=null;ok()}
       catch{f.querySelector('[role=alert]').textContent='Não consegui entrar.'}}});
+  const guardar=async(id,password)=>{try{if(window.PasswordCredential)await navigator.credentials.store(new PasswordCredential({id,password}))}catch{}};
+  const criar=async(login,senha,papel)=>{
+    try{await req('/usuarios',json('POST',{login,senha,papel}))}
+    catch(e){if(e.code!=='erro_409'||!confirm('O usuário "'+login+'" já existe. Trocar a senha e o perfil dele pelos que você digitou?'))throw e;
+      await req('/usuarios/'+encodeURIComponent(login),json('PUT',{senha,papel}))}
+    if(window.PasswordCredential&&confirm('Salvar a senha de "'+login+'" neste navegador?'))await guardar(login,senha)};
+  const olho=()=>document.querySelectorAll('input[type=password]:not([data-olho])').forEach(i=>{i.dataset.olho=1;
+    const w=document.createElement('span'),b=document.createElement('button');w.style.cssText='display:flex;gap:6px';i.style.flex='1';
+    b.type='button';b.textContent='👁';b.title='Mostrar ou ocultar a senha';b.setAttribute('aria-label',b.title);
+    b.onclick=()=>{i.type=i.type==='password'?'text':'password'};i.before(w);w.append(i,b)});
+  new MutationObserver(olho).observe(document.documentElement,{childList:true,subtree:true});
   const req=async(p,o={})=>{
     if(!s)await entrar();
     const r=await fetch(API_URL+p,{...o,headers:{...o.headers,authorization:'Bearer '+s.token}});
@@ -571,10 +582,10 @@ if(window.API_URL)window.API=(()=>{
     d.innerHTML='<form><h2>Novo usuário</h2><p><input name="login" placeholder="Usuário (minúsculas)" pattern="[a-z0-9._\\-]{3,60}" autocapitalize="none" required></p><p><input name="senha" type="password" placeholder="Senha (8 ou mais)" minlength="8" maxlength="72" autocomplete="new-password" required></p><p><select name="papel"><option value="operador">Operador</option><option value="gestor">Gestor</option></select></p><p role="status"></p><button class="b">Criar</button> <button class="b" type="button">Fechar</button></form>';
     document.body.append(d);d.showModal();const f=d.firstChild;f.querySelector('[type=button]').onclick=()=>d.close();d.onclose=()=>d.remove();
     f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector('[role=status]');
-      try{await req('/usuarios',json('POST',Object.fromEntries(new FormData(f))));f.reset();m.textContent='Usuário criado.'}
+      try{const n=Object.fromEntries(new FormData(f));await criar(n.login,n.senha,n.papel);f.reset();m.textContent='Usuário criado.'}
       catch(x){m.textContent=x.code==='erro_409'?'Esse usuário já existe.':'Não consegui criar o usuário.'}}};
   const user={canEdit:async()=>(menu(),s.papel==='gestor'),can:async()=>true};
-  return{criar:(login,senha,papel)=>req('/usuarios',json('POST',{login,senha,papel})),blob:async id=>(await req('/anexos/'+id)).blob(),
+  return{criar,blob:async id=>(await req('/anexos/'+id)).blob(),
     use:async n=>{if(n==='db'&&!s)await entrar();return{db,assets,user}[n]??null}};
 })();
 </script>

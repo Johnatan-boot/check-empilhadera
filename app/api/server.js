@@ -7,7 +7,7 @@ const { JWT_SECRET, ORIGENS = '', PORT = 3000 } = process.env;
 if (!DATABASE_URL || !JWT_SECRET || JWT_SECRET.length < 32) throw new Error('Configure o .env');
 const db = mysql.createPool({ uri: DATABASE_URL, connectionLimit: Number(process.env.DB_POOL) || 2 });
 const app = Fastify({ logger: true, trustProxy: 1, bodyLimit: 8 * 1024 * 1024 });
-await app.register(cors, { origin: ORIGENS.split(','), methods: ['GET','POST','PUT','PATCH','DELETE'] });
+await app.register(cors, { origin: ORIGENS.split(','), methods: ['GET','POST','PUT','PATCH','DELETE'], maxAge: 86400 });
 await app.register(jwt, { secret: JWT_SECRET, sign: { expiresIn: '7d' } });
 await app.register(limite, { global: false });
 
@@ -73,6 +73,15 @@ app.post('/usuarios', { onRequest: auth, schema: { body: { type: 'object', requi
   try { await db.execute('INSERT INTO usuarios VALUES(?,?,?)', [login, await bcrypt.hash(senha, 12), papel]); }
   catch (e) { if (e.code === 'ER_DUP_ENTRY') return r.code(409).send({ erro: 'já existe' }); throw e; }
   return r.code(201).send({ ok: true });
+});
+
+app.put('/usuarios/:login', { onRequest: auth, schema: { body: { type: 'object', required: ['senha','papel'], properties: {
+  senha: { type: 'string', minLength: 8, maxLength: 72 }, papel: { enum: ['gestor','operador'] } } } } }, async (q, r) => {
+  if (q.user.papel !== 'gestor') return nega(r);
+  const { senha, papel } = q.body, { login } = q.params;
+  if (login.toLowerCase() === q.user.login.toLowerCase() && papel !== 'gestor') return r.code(400).send({ erro: 'não rebaixe o próprio acesso' });
+  const [x] = await db.execute('UPDATE usuarios SET hash=?, papel=? WHERE login=?', [await bcrypt.hash(senha, 12), papel, login]);
+  return x.affectedRows ? { ok: true } : r.code(404).send({ erro: 'não existe' });
 });
 
 const TIPOS = ['image/jpeg','application/pdf'];
